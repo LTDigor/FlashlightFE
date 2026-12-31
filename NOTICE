@@ -1,4 +1,4 @@
-Flashlight FE is copyright 2026 LTDigor and licensed under MIT.
+Flux Flashlight is copyright 2026 LTDigor and licensed under MIT.
 The industrial lamp models and texture atlases are original project assets.
 
 Minecraft and its runtime assets belong to Mojang/Microsoft and are not
@@ -10,5 +10,5 @@ and are distributed separately. The Gradle Wrapper bootstrap is distributed
 under the Apache License 2.0. Its license and distribution notices are
 preserved in gradle/wrapper/LICENSE and gradle/wrapper/NOTICE.
 
-This repository does not include the history or code tree of the earlier
-private flashlight derivative. Its license is not changed by this release.
+An early prototype was derived from another author's flashlight mod.
+This mod contains no code, models, textures, sounds or recipes from it.

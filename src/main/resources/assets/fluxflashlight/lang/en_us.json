@@ -1,0 +1,13 @@
+{
+  "item.fluxflashlight.flashlight": "Flashlight",
+  "item.fluxflashlight.headlamp": "Headlamp",
+  "block.fluxflashlight.light_carrier": "Lamp Light Carrier",
+  "key.fluxflashlight.headlamp": "Toggle headlamp",
+  "key.categories.fluxflashlight": "Flux Flashlight",
+  "tooltip.fluxflashlight.energy": "Charge: %s/%s FE",
+  "tooltip.fluxflashlight.on": "Light on",
+  "tooltip.fluxflashlight.off": "Light off",
+  "message.fluxflashlight.on": "Lamp switched on",
+  "message.fluxflashlight.off": "Lamp switched off",
+  "key.fluxflashlight.handheld": "Toggle handheld flashlight"
+}

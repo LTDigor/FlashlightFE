@@ -16,20 +16,20 @@ import release
 METADATA = '''modLoader="javafml"
 loaderVersion="[4,)"
 [[mods]]
-modId="bestflashlight"
+modId="fluxflashlight"
 version="1.2.3"
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.249,21.2)"
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="curios"
 type="optional"
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="jei"
 type="optional"
 '''
@@ -57,17 +57,28 @@ class ReleaseTests(unittest.TestCase):
 
     def test_jar_validation_rejects_wrong_version_and_smoke_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'flashlight-fe-1.2.3.jar'
-            for extra, metadata in [(None, METADATA), ('com/ltdigor/bestflashlight/BeamGameTests.class', METADATA), ('data/bestflashlight/structure/empty.nbt', METADATA), ('data/curios/curios/slots/head.json', METADATA), ('data/bestflashlight/curios/entities/headlamp.json', METADATA), ('compatibility-fixture.txt', METADATA), (None, METADATA.replace('1.2.3', '${mod_version}'))]:
+            path = Path(directory) / 'fluxflashlight-1.2.3.jar'
+            for extra, metadata in [(None, METADATA), ('com/ltdigor/fluxflashlight/BeamGameTests.class', METADATA), ('data/fluxflashlight/structure/empty.nbt', METADATA), ('data/curios/curios/slots/head.json', METADATA), ('data/fluxflashlight/curios/entities/headlamp.json', METADATA), ('compatibility-fixture.txt', METADATA), (None, METADATA.replace('1.2.3', '${mod_version}'))]:
                 with zipfile.ZipFile(path, 'w') as jar:
                     jar.writestr('META-INF/neoforge.mods.toml', metadata)
-                    jar.writestr('com/ltdigor/bestflashlight/BestFlashlight.class', b'bytecode')
+                    jar.writestr('com/ltdigor/fluxflashlight/FluxFlashlight.class', b'bytecode')
                     if extra:
                         jar.writestr(extra, b'test')
                 if extra or metadata != METADATA:
                     with self.assertRaises(ValueError):
                         release.validate_jar(path, '1.2.3')
                 else:
+                    release.validate_jar(path, '1.2.3')
+
+    def test_jar_validation_rejects_foreign_and_retired_identifiers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'fluxflashlight-1.2.3.jar'
+            for name, data in [('assets/bestflashlight/lang/en_us.json', b'{}'), ('NOTICE', b'by TeamCatBoyz'),
+                               ('com/ltdigor/fluxflashlight/A.class', b'com/ltdigor/flashlightfe/A')]:
+                with zipfile.ZipFile(path, 'w') as jar:
+                    jar.writestr('META-INF/neoforge.mods.toml', METADATA)
+                    jar.writestr(name, data)
+                with self.assertRaisesRegex(ValueError, 'Foreign or retired'):
                     release.validate_jar(path, '1.2.3')
 
     def test_receipts_block_ambiguous_and_skip_completed(self):
@@ -91,7 +102,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_manifest_rejects_project_switch_or_artifact_tampering(self):
         data = b'original jar'
-        manifest = {'version': '1.2.3', 'filename': 'flashlight-fe-1.2.3.jar',
+        manifest = {'version': '1.2.3', 'filename': 'fluxflashlight-1.2.3.jar',
                     'sha256': hashlib.sha256(data).hexdigest(), 'commit': 'b' * 40,
                     'projects': {'modrinth': '123', 'curseforge': '456'}}
         release.validate_manifest(manifest, '1.2.3', manifest['projects'], data)
@@ -173,7 +184,7 @@ class LedgerIntegrationTests(unittest.TestCase):
         Path('gradle.properties').write_text('mod_version=1.2.3\n')
         Path('CHANGELOG.md').write_text('## 1.2.3\n- Release.\n')
         Path('build/libs').mkdir(parents=True)
-        with zipfile.ZipFile('build/libs/flashlight-fe-1.2.3.jar', 'w') as jar:
+        with zipfile.ZipFile('build/libs/fluxflashlight-1.2.3.jar', 'w') as jar:
             jar.writestr('META-INF/neoforge.mods.toml', METADATA)
         self.stack.enter_context(patch.dict(os.environ, {
             'GITHUB_SHA': 'b' * 40, 'GITHUB_RUN_ID': '100',
@@ -233,25 +244,25 @@ class LedgerIntegrationTests(unittest.TestCase):
         self.assertIn(('release', 'view', 'v1.2.3', '--repo', 'owner/repo', '--json', 'assets,isDraft'), self.calls)
 
     def test_complete_existing_draft_recovers_original_jar_despite_new_build(self):
-        original = Path('build/libs/flashlight-fe-1.2.3.jar').read_bytes()
+        original = Path('build/libs/fluxflashlight-1.2.3.jar').read_bytes()
         manifest = {
-            'version': '1.2.3', 'filename': 'flashlight-fe-1.2.3.jar', 'commit': 'b' * 40,
+            'version': '1.2.3', 'filename': 'fluxflashlight-1.2.3.jar', 'commit': 'b' * 40,
             'sha256': hashlib.sha256(original).hexdigest(),
             'projects': {'modrinth': '123', 'curseforge': '456'},
         }
         self.releases.append({'tag_name': 'v1.2.3'})
         self.assets = {
-            'flashlight-fe-1.2.3.jar': original,
+            'fluxflashlight-1.2.3.jar': original,
             'release.json': json.dumps(manifest).encode(),
             'COMMIT': (manifest['commit'] + '\n').encode(),
-            'SHA256SUMS': (manifest['sha256'] + '  flashlight-fe-1.2.3.jar\n').encode(),
+            'SHA256SUMS': (manifest['sha256'] + '  fluxflashlight-1.2.3.jar\n').encode(),
             'changelog.md': b'- Original release notes.\n',
         }
         original_assets = self.assets.copy()
-        Path('build/libs/flashlight-fe-1.2.3.jar').write_bytes(b'different rebuild')
+        Path('build/libs/fluxflashlight-1.2.3.jar').write_bytes(b'different rebuild')
         with patch.dict(os.environ, {'GITHUB_SHA': 'c' * 40}):
             release.prepare()
-        self.assertEqual(Path('release-artifact/flashlight-fe-1.2.3.jar').read_bytes(), original)
+        self.assertEqual(Path('release-artifact/fluxflashlight-1.2.3.jar').read_bytes(), original)
         self.assertEqual(Path('release-artifact/changelog.md').read_bytes(), original_assets['changelog.md'])
         self.assertEqual(self.assets, original_assets)
         self.assertFalse(self.draft)
@@ -272,15 +283,15 @@ class LedgerIntegrationTests(unittest.TestCase):
 
     def test_partial_retry_uses_original_bytes_then_complete_skips(self):
         release.prepare()
-        original = self.assets['flashlight-fe-1.2.3.jar']
+        original = self.assets['fluxflashlight-1.2.3.jar']
         release.record('modrinth', 'inflight')
         with patch.dict(os.environ, {'PROVIDER_ID': 'modrinthVersion'}):
             release.record('modrinth', 'published')
         # A later commit's freshly rebuilt JAR must never replace the original.
-        Path('build/libs/flashlight-fe-1.2.3.jar').write_bytes(b'new build')
+        Path('build/libs/fluxflashlight-1.2.3.jar').write_bytes(b'new build')
         with patch.dict(os.environ, {'GITHUB_SHA': 'c' * 40}):
             release.prepare()
-        self.assertEqual(Path('release-artifact/flashlight-fe-1.2.3.jar').read_bytes(), original)
+        self.assertEqual(Path('release-artifact/fluxflashlight-1.2.3.jar').read_bytes(), original)
         self.assertEqual(self.outputs.call_args.kwargs['modrinth'], 'published')
         self.assertEqual(self.outputs.call_args.kwargs['curseforge'], 'pending')
         release.record('curseforge', 'inflight')

@@ -1,0 +1,13 @@
+{
+  "item.fluxflashlight.flashlight": "手电筒",
+  "item.fluxflashlight.headlamp": "头灯",
+  "block.fluxflashlight.light_carrier": "灯光载体",
+  "key.fluxflashlight.headlamp": "切换头灯",
+  "key.categories.fluxflashlight": "Flux Flashlight",
+  "tooltip.fluxflashlight.energy": "电量：%s/%s FE",
+  "tooltip.fluxflashlight.on": "灯已开启",
+  "tooltip.fluxflashlight.off": "灯已关闭",
+  "message.fluxflashlight.on": "手电筒已开启",
+  "message.fluxflashlight.off": "手电筒已关闭",
+  "key.fluxflashlight.handheld": "切换手持手电筒"
+}

@@ -9,7 +9,7 @@ import unittest
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/bestflashlight'
+ASSETS = ROOT / 'src/main/resources/assets/fluxflashlight'
 MODELS = ASSETS / 'models/item'
 NAMES = ('flashlight', 'flashlight_off', 'flashlight_on', 'flashlight_button',
          'headlamp', 'headlamp_off', 'headlamp_on')
@@ -26,7 +26,7 @@ def resolve(name, seen=()):
         raise AssertionError('Cyclic model parent: ' + name)
     model = load(name)
     parent = model.get('parent', '')
-    result = resolve(parent.split('/')[-1], (*seen, name)) if parent.startswith('bestflashlight:') else {}
+    result = resolve(parent.split('/')[-1], (*seen, name)) if parent.startswith('fluxflashlight:') else {}
     for key, value in model.items():
         if key in ('textures', 'display'):
             result[key] = {**result.get(key, {}), **value}
@@ -74,7 +74,7 @@ def png(path):
 class ModelAssetsTest(unittest.TestCase):
     def test_headlamp_uses_own_materials(self):
         for texture in resolve('headlamp_off')['textures'].values():
-            self.assertTrue(texture.startswith('bestflashlight:'), texture)
+            self.assertTrue(texture.startswith('fluxflashlight:'), texture)
 
     def test_all_models_use_local_textures_and_valid_uvs(self):
         for name in NAMES:
@@ -82,7 +82,7 @@ class ModelAssetsTest(unittest.TestCase):
             self.assertNotIn('loader', model)
             self.assertEqual('minecraft:cutout', model['render_type'])
             for texture in model['textures'].values():
-                self.assertTrue(texture.startswith('bestflashlight:'), (name, texture))
+                self.assertTrue(texture.startswith('fluxflashlight:'), (name, texture))
                 self.assertTrue((ASSETS / 'textures' / (texture.split(':')[1] + '.png')).is_file())
             for element in model['elements']:
                 for direction, face in element['faces'].items():
@@ -105,13 +105,13 @@ class ModelAssetsTest(unittest.TestCase):
                     self.assertFalse(rotation.get('rescale', False))
 
     def test_flashlight_keeps_enabled_override(self):
-        self.assertEqual([{'predicate': {'bestflashlight:enabled': 1},
-                           'model': 'bestflashlight:item/flashlight_on'}], load('flashlight')['overrides'])
+        self.assertEqual([{'predicate': {'fluxflashlight:enabled': 1},
+                           'model': 'fluxflashlight:item/flashlight_on'}], load('flashlight')['overrides'])
 
     def test_headlamp_has_only_enabled_override(self):
-        self.assertEqual('bestflashlight:item/headlamp_off', load('headlamp')['parent'])
-        self.assertEqual([{'predicate': {'bestflashlight:enabled': 1},
-                           'model': 'bestflashlight:item/headlamp_on'}], load('headlamp')['overrides'])
+        self.assertEqual('fluxflashlight:item/headlamp_off', load('headlamp')['parent'])
+        self.assertEqual([{'predicate': {'fluxflashlight:enabled': 1},
+                           'model': 'fluxflashlight:item/headlamp_on'}], load('headlamp')['overrides'])
         for old in ('headband', 'headband_empty', 'headband_loaded', 'headband_loaded_on'):
             self.assertFalse((MODELS / (old + '.json')).exists(), old)
 
@@ -258,25 +258,25 @@ class ModelAssetsTest(unittest.TestCase):
 
     def test_headlamp_recipe_and_curios_tag(self):
         data = ROOT / 'src/main/resources/data'
-        recipe = json.loads((data / 'bestflashlight/recipe/headlamp.json').read_text())
+        recipe = json.loads((data / 'fluxflashlight/recipe/headlamp.json').read_text())
         self.assertEqual('minecraft:crafting_shaped', recipe['type'])
         self.assertEqual(['SWS', 'IGI', 'CRC'], recipe['pattern'])
         self.assertEqual({'S': {'item': 'minecraft:string'}, 'W': {'tag': 'minecraft:wool'},
                           'I': {'item': 'minecraft:iron_ingot'}, 'G': {'item': 'minecraft:glass'},
                           'C': {'item': 'minecraft:copper_ingot'}, 'R': {'item': 'minecraft:redstone'}}, recipe['key'])
-        self.assertEqual({'id': 'bestflashlight:headlamp', 'count': 1}, recipe['result'])
-        self.assertEqual({'replace': False, 'values': ['bestflashlight:headlamp']},
+        self.assertEqual({'id': 'fluxflashlight:headlamp', 'count': 1}, recipe['result'])
+        self.assertEqual({'replace': False, 'values': ['fluxflashlight:headlamp']},
                          json.loads((data / 'curios/tags/item/head.json').read_text()))
-        for old in ('bestflashlight/recipe/headband.json', 'bestflashlight/recipe/headband_mount.json',
-                    'bestflashlight/tags/item/headband.json'):
+        for old in ('fluxflashlight/recipe/headband.json', 'fluxflashlight/recipe/headband_mount.json',
+                    'fluxflashlight/tags/item/headband.json'):
             self.assertFalse((data / old).exists(), old)
 
     def test_translations_have_standalone_headlamp(self):
         for locale in ('en_us', 'ru_ru', 'zh_cn'):
             values = json.loads((ASSETS / 'lang' / (locale + '.json')).read_text())
-            self.assertIn('item.bestflashlight.headlamp', values)
-            self.assertTrue(values['item.bestflashlight.headlamp'])
-            self.assertIn('key.bestflashlight.toggle', values)
+            self.assertIn('item.fluxflashlight.headlamp', values)
+            self.assertTrue(values['item.fluxflashlight.headlamp'])
+            self.assertIn('key.fluxflashlight.headlamp', values)
             self.assertFalse(any('headband' in key or 'mount' in key for key in values), locale)
 
 

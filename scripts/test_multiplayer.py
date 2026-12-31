@@ -48,8 +48,8 @@ def main():
         stream = output.open('w')
         logs.append(stream)
         command = json.loads((BUILD / f'{name}-command.json').read_text())
-        command.insert(1, f'-Dbestflashlight.multiplayer.ldl={str(bool(ldl and name == "multiplayerA")).lower()}')
-        command.insert(1, f'-Dbestflashlight.multiplayer.mixed={str(bool(ldl)).lower()}')
+        command.insert(1, f'-Dfluxflashlight.multiplayer.ldl={str(bool(ldl and name == "multiplayerA")).lower()}')
+        command.insert(1, f'-Dfluxflashlight.multiplayer.mixed={str(bool(ldl)).lower()}')
         proc = subprocess.Popen(command, cwd=directory, stdout=stream, stderr=subprocess.STDOUT)
         processes.append(proc)
         return proc, output

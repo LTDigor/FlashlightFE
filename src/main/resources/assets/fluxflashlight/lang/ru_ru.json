@@ -1,0 +1,13 @@
+{
+  "item.fluxflashlight.flashlight": "Фонарик",
+  "item.fluxflashlight.headlamp": "Налобный фонарь",
+  "block.fluxflashlight.light_carrier": "Носитель света лампы",
+  "key.fluxflashlight.headlamp": "Переключить налобный фонарь",
+  "key.categories.fluxflashlight": "Flux Flashlight",
+  "tooltip.fluxflashlight.energy": "Заряд: %s/%s FE",
+  "tooltip.fluxflashlight.on": "Свет включён",
+  "tooltip.fluxflashlight.off": "Свет выключен",
+  "message.fluxflashlight.on": "Лампа включена",
+  "message.fluxflashlight.off": "Лампа выключена",
+  "key.fluxflashlight.handheld": "Переключить ручной фонарь"
+}
