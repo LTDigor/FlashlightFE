@@ -1,0 +1,4 @@
+{
+  "parent": "fluxflashlight:item/headlamp_off",
+  "overrides": [{"predicate":{"fluxflashlight:enabled":1},"model":"fluxflashlight:item/headlamp_on"}]
+}

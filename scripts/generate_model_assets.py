@@ -14,8 +14,8 @@ import struct
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/bestflashlight'
-ATLAS = 'bestflashlight:item/industrial'
+ASSETS = ROOT / 'src/main/resources/assets/fluxflashlight'
+ATLAS = 'fluxflashlight:item/industrial'
 # Each tile is 32x32 pixels in a 128x128 atlas; UV coordinates stay in [0,16].
 TILES = {'grip': (0, 0), 'housing': (1, 0), 'steel': (2, 0), 'rubber': (3, 0),
          'orange': (0, 1), 'strap': (1, 1), 'label': (2, 1), 'power': (3, 1),
@@ -95,7 +95,7 @@ def lit(parent, elements):
         for value in element['faces'].values():
             if value['texture'] == '#lens':
                 value['neoforge_data'] = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
-    return {'parent': f'bestflashlight:item/{parent}', 'textures': {'lens': ATLAS + '_on'},
+    return {'parent': f'fluxflashlight:item/{parent}', 'textures': {'lens': ATLAS + '_on'},
             'elements': elements}
 
 
@@ -158,13 +158,13 @@ def models():
                      ('south', 'east', 'west', 'up', 'down')),
                  box('battery_marker', (6.55, 13.3, 14.01), (7.15, 14.25, 14.01), 'orange', ('south',))])
     return {
-        'flashlight': {'parent': 'bestflashlight:item/flashlight_off', 'overrides': [
-            {'predicate': {'bestflashlight:enabled': 1}, 'model': 'bestflashlight:item/flashlight_on'}]},
+        'flashlight': {'parent': 'fluxflashlight:item/flashlight_off', 'overrides': [
+            {'predicate': {'fluxflashlight:enabled': 1}, 'model': 'fluxflashlight:item/flashlight_on'}]},
         'flashlight_off': model(hand, hand_display),
         'flashlight_on': lit('flashlight_off', hand),
         'flashlight_button': model([button]),
-        'headlamp': {'parent': 'bestflashlight:item/headlamp_off', 'overrides': [
-            {'predicate': {'bestflashlight:enabled': 1}, 'model': 'bestflashlight:item/headlamp_on'}]},
+        'headlamp': {'parent': 'fluxflashlight:item/headlamp_off', 'overrides': [
+            {'predicate': {'fluxflashlight:enabled': 1}, 'model': 'fluxflashlight:item/headlamp_on'}]},
         'headlamp_off': model(headlamp, headlamp_display),
         'headlamp_on': lit('headlamp_off', headlamp)}
 

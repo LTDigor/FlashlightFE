@@ -3,37 +3,37 @@ loaderVersion="[4,)"
 license="MIT"
 
 [[mixins]]
-config="bestflashlight.mixins.json"
+config="fluxflashlight.mixins.json"
 
 [[mods]]
-modId="bestflashlight"
+modId="fluxflashlight"
 version="${mod_version}"
-displayName="Flashlight FE"
+displayName="Flux Flashlight"
 authors="LTDigor"
-description='''Rechargeable handheld and head-mounted flashlights with configurable directional lighting and optional Curios support.'''
+description='''Rechargeable handheld flashlight and headlamp powered by FE, with a configurable directional beam and optional Curios, JEI and LambDynamicLights support.'''
 
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.249,21.2)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="curios"
 type="optional"
 versionRange="[9.5.1,10)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.bestflashlight]]
+[[dependencies.fluxflashlight]]
 modId="jei"
 type="optional"
 versionRange="[19.18,20)"

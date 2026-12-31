@@ -21,6 +21,8 @@ import tomllib
 import zipfile
 
 PLATFORMS = ('modrinth', 'curseforge')
+# Retired IDs of this mod and markers of the TeamCatBoyz mod.
+FOREIGN_MARKERS = (b'bestflashlight', b'flashlightfe', b'flashlight fe', b'teamcatboyz', b'geckolib', b'flashlighttoggle', b'flashlight_light')
 
 
 def version_key(value):
@@ -59,23 +61,27 @@ def changelog(text, version):
 
 
 def validate_jar(path, version):
-    if path.name != f'flashlight-fe-{version}.jar':
+    if path.name != f'fluxflashlight-{version}.jar':
         raise ValueError('Unexpected release JAR filename')
     with zipfile.ZipFile(path) as jar:
         names = jar.namelist()
         if len(names) != len(set(names)):
             raise ValueError('Duplicate JAR entries')
         forbidden = [name for name in names if re.search(r'(GameTests|Smoke|Test)(?:\$[^/]*)?\.class$', name)
-                     or name.startswith(('org/junit/', 'data/bestflashlight/structure/', 'data/bestflashlight/gametest/'))
+                     or name.startswith(('org/junit/', 'data/fluxflashlight/structure/', 'data/fluxflashlight/gametest/'))
                      or re.search(r'(?:^|/)curios/(?:slots|entities)/', name)
                      or name == 'compatibility-fixture.txt']
         if forbidden:
             raise ValueError(f'Test resources in release JAR: {forbidden}')
+        foreign = [name for name in names if any(marker in name.lower().encode() + b'\n' + jar.read(name).lower()
+                                                 for marker in FOREIGN_MARKERS)]
+        if foreign:
+            raise ValueError(f'Foreign or retired identifiers in release JAR: {foreign}')
         metadata = tomllib.loads(jar.read('META-INF/neoforge.mods.toml').decode())
         mods = metadata.get('mods', [])
-        if len(mods) != 1 or mods[0].get('modId') != 'bestflashlight' or mods[0].get('version') != version:
+        if len(mods) != 1 or mods[0].get('modId') != 'fluxflashlight' or mods[0].get('version') != version:
             raise ValueError('JAR mod ID/version mismatch')
-        dependencies = {item['modId']: item for item in metadata['dependencies']['bestflashlight']}
+        dependencies = {item['modId']: item for item in metadata['dependencies']['fluxflashlight']}
         for mod, kind in [('minecraft', 'required'), ('neoforge', 'required'), ('curios', 'optional'), ('jei', 'optional')]:
             if dependencies.get(mod, {}).get('type') != kind:
                 raise ValueError(f'Incorrect {mod} dependency')
@@ -84,7 +90,7 @@ def validate_jar(path, version):
 
 
 def validate_manifest(manifest, version, projects, data):
-    expected = {'version': version, 'filename': f'flashlight-fe-{version}.jar',
+    expected = {'version': version, 'filename': f'fluxflashlight-{version}.jar',
                 'projects': projects, 'sha256': hashlib.sha256(data).hexdigest()}
     if any(manifest.get(key) != value for key, value in expected.items()) or not re.fullmatch(r'[0-9a-f]{40}', manifest.get('commit', '')):
         raise ValueError('Release manifest, original JAR, or configured projects mismatch')
@@ -174,7 +180,7 @@ def prepare():
     existing = next((item for item in releases if item['tag_name'] == tag), None)
     directory = Path('release-artifact')
     directory.mkdir(exist_ok=True)
-    filename = f'flashlight-fe-{version}.jar'
+    filename = f'fluxflashlight-{version}.jar'
     if existing is None:
         source = Path('build/libs') / filename
         validate_jar(source, version)
@@ -250,7 +256,7 @@ def main():
     if args.command == 'validate':
         version = read_version()
         changelog(Path('CHANGELOG.md').read_text(), version)
-        validate_jar(Path('build/libs') / f'flashlight-fe-{version}.jar', version)
+        validate_jar(Path('build/libs') / f'fluxflashlight-{version}.jar', version)
         output(version=version)
     elif args.command == 'prepare':
         prepare()

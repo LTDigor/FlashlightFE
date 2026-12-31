@@ -29,6 +29,8 @@ def measure_spot(off, on, reference):
     peak = float(np.median(delta[center]))
     if peak < .02:
         raise ValueError('No visible light at the crosshair')
+    if np.any(ref[center | (delta >= peak * .2)] < .02):
+        raise ValueError('Level-15 reference is unlit over the measured spotlight')
     # Divide by the same material's level-15 reference to remove texture albedo.
     profile = delta / np.maximum(ref, .02)
     relative_peak = float(np.median(profile[center]))
@@ -133,7 +135,8 @@ def prepare(source):
     (RUN / 'inputs.json').write_text(json.dumps({str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}, indent=2))
     muted = [f'soundCategory_{x}:0' for x in ('master','music','record','weather','block','hostile','neutral','player','ambient','voice')]
     (RUN / 'options.txt').write_text('\n'.join(['onboardAccessibility:false', 'pauseOnLostFocus:false', 'renderDistance:4',
-        'simulationDistance:5', 'maxFps:60', 'overrideWidth:960', 'overrideHeight:640', 'gamma:0.5', 'fov:0.0', 'ao:true'] + muted) + '\n')
+        'simulationDistance:5', 'maxFps:60', 'overrideWidth:960', 'overrideHeight:640', 'gamma:0.5', 'fov:0.0', 'ao:true',
+        'showAutosaveIndicator:false'] + muted) + '\n')
     for world in (RUN / 'saves').glob('Shader-beam-*'): shutil.rmtree(world)
 
 

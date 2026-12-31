@@ -28,6 +28,16 @@ class SpotAcceptanceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             measure_spot(np.zeros((256, 256, 3)), np.zeros((256, 256, 3)), np.ones((256, 256, 3)))
 
+    def test_dark_reference_cannot_inflate_relative_brightness(self):
+        with self.assertRaisesRegex(ValueError, 'reference'):
+            measure_spot(np.zeros((256, 256, 3)), self.image(), np.zeros((256, 256, 3)))
+
+    def test_partly_unlit_reference_is_rejected(self):
+        reference = np.ones((256, 256, 3))
+        reference[110:115, 145:150] = 0
+        with self.assertRaisesRegex(ValueError, 'reference'):
+            measure_spot(np.zeros((256, 256, 3)), self.image(), reference)
+
 
 if __name__ == '__main__':
     unittest.main()

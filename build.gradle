@@ -3,8 +3,8 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.146'
 }
 version = providers.gradleProperty('mod_version').get()
-group = 'com.ltdigor.flashlightfe'
-base { archivesName = 'flashlight-fe' }
+group = 'com.ltdigor.fluxflashlight'
+base { archivesName = 'fluxflashlight' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 def compatCurios = providers.gradleProperty('compatCurios').getOrElse('head')
 if (!(compatCurios in ['absent', 'empty', 'head'])) throw new GradleException('compatCurios must be absent, empty or head')
@@ -56,51 +56,51 @@ neoForge {
     addModdingDependenciesTo sourceSets.smoke
     addModdingDependenciesTo sourceSets.compatibility
     mods {
-        bestflashlight { sourceSet sourceSets.main }
-        bestflashlightCompatibility { sourceSet sourceSets.main; sourceSet sourceSets.compatibility }
-        bestflashlightSmoke { sourceSet sourceSets.main; sourceSet sourceSets.smoke }
+        fluxflashlight { sourceSet sourceSets.main }
+        fluxflashlightCompatibility { sourceSet sourceSets.main; sourceSet sourceSets.compatibility }
+        fluxflashlightSmoke { sourceSet sourceSets.main; sourceSet sourceSets.smoke }
     }
     runs {
         compatibilityClient {
-            client(); sourceSet = sourceSets.compatibility; loadedMods = [mods.bestflashlightCompatibility]
+            client(); sourceSet = sourceSets.compatibility; loadedMods = [mods.fluxflashlightCompatibility]
             gameDirectory = file(compatRunDir)
-            systemProperty 'bestflashlight.compatibility', 'true'
-            systemProperty 'bestflashlight.compatibility.curios', compatCurios
-            systemProperty 'bestflashlight.compatibility.ldl', compatLdl.toString()
+            systemProperty 'fluxflashlight.compatibility', 'true'
+            systemProperty 'fluxflashlight.compatibility.curios', compatCurios
+            systemProperty 'fluxflashlight.compatibility.ldl', compatLdl.toString()
             programArgument '--username'; programArgument 'Compatibility'
         }
-        client { client(); loadedMods = [mods.bestflashlight]; addQuickPlay(delegate, 'run') }
+        client { client(); loadedMods = [mods.fluxflashlight]; addQuickPlay(delegate, 'run') }
         // Manual validation client: real Curios and the dev-only head slot, no scripted smoke.
-        clientValidate { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-client-validate'); addQuickPlay(delegate, 'run-client-validate') }
-        server { server(); sourceSet = sourceSets.main; loadedMods = [mods.bestflashlight]; programArgument '--nogui'; gameDirectory = file('run-server') }
-        gameTestServer { type = 'gameTestServer'; sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-gametest') }
-        clientSmoke { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-client-smoke'); systemProperty 'bestflashlight.smoke', 'true'; programArgument '--username'; programArgument 'FlashlightSmoke' }
+        clientValidate { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-validate'); addQuickPlay(delegate, 'run-client-validate') }
+        server { server(); sourceSet = sourceSets.main; loadedMods = [mods.fluxflashlight]; programArgument '--nogui'; gameDirectory = file('run-server') }
+        gameTestServer { type = 'gameTestServer'; sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-gametest') }
+        clientSmoke { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-smoke'); systemProperty 'fluxflashlight.smoke', 'true'; programArgument '--username'; programArgument 'FlashlightSmoke' }
         beamClientSmoke {
-            client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]
+            client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]
             gameDirectory = file('run-beam-smoke')
-            systemProperty 'bestflashlight.beamSmoke', 'true'
-            systemProperty 'bestflashlight.beamDiagnostics', 'true'
-            systemProperty 'bestflashlight.beamSmoke.baseline', providers.gradleProperty('beamSmokeBaseline').getOrElse('false')
-            systemProperty 'bestflashlight.beamSmoke.stages', providers.gradleProperty('beamSmokeStages').getOrElse('')
+            systemProperty 'fluxflashlight.beamSmoke', 'true'
+            systemProperty 'fluxflashlight.beamDiagnostics', 'true'
+            systemProperty 'fluxflashlight.beamSmoke.baseline', providers.gradleProperty('beamSmokeBaseline').getOrElse('false')
+            systemProperty 'fluxflashlight.beamSmoke.stages', providers.gradleProperty('beamSmokeStages').getOrElse('')
             programArgument '--username'; programArgument 'BeamSmoke'
         }
         shaderBeamSmoke {
-            client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]
+            client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]
             gameDirectory = file('run-shader-smoke')
-            systemProperty 'bestflashlight.shaderSmoke', 'true'
-            systemProperty 'bestflashlight.shaderBeam.disabled', providers.gradleProperty('shaderBeamBaseline').getOrElse('false')
-            systemProperty 'bestflashlight.shaderSmoke.cases', providers.gradleProperty('shaderBeamCases').getOrElse('')
+            systemProperty 'fluxflashlight.shaderSmoke', 'true'
+            systemProperty 'fluxflashlight.shaderBeam.disabled', providers.gradleProperty('shaderBeamBaseline').getOrElse('false')
+            systemProperty 'fluxflashlight.shaderSmoke.cases', providers.gradleProperty('shaderBeamCases').getOrElse('')
             programArgument '--username'; programArgument 'ShaderBeamSmoke'
         }
-        clientReloadSmoke { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-client-smoke'); systemProperty 'bestflashlight.smoke', 'true'; systemProperty 'bestflashlight.smoke.reload', 'true'; programArgument '--username'; programArgument 'FlashlightSmoke' }
-        multiplayerServer { server(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-multiplayer-server'); systemProperty 'bestflashlight.multiplayer.server', 'true'; programArgument '--nogui' }
-        multiplayerA { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-client-a'); systemProperty 'bestflashlight.multiplayer.client', 'true'; programArgument '--username'; programArgument 'FlashlightA' }
-        multiplayerB { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.bestflashlightSmoke]; gameDirectory = file('run-client-b'); systemProperty 'bestflashlight.multiplayer.client', 'true'; programArgument '--username'; programArgument 'FlashlightB' }
-        configureEach { systemProperty 'neoforge.enabledGameTestNamespaces', 'bestflashlight'; logLevel = org.slf4j.event.Level.INFO }
+        clientReloadSmoke { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-smoke'); systemProperty 'fluxflashlight.smoke', 'true'; systemProperty 'fluxflashlight.smoke.reload', 'true'; programArgument '--username'; programArgument 'FlashlightSmoke' }
+        multiplayerServer { server(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-multiplayer-server'); systemProperty 'fluxflashlight.multiplayer.server', 'true'; programArgument '--nogui' }
+        multiplayerA { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-a'); systemProperty 'fluxflashlight.multiplayer.client', 'true'; programArgument '--username'; programArgument 'FlashlightA' }
+        multiplayerB { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-b'); systemProperty 'fluxflashlight.multiplayer.client', 'true'; programArgument '--username'; programArgument 'FlashlightB' }
+        configureEach { systemProperty 'neoforge.enabledGameTestNamespaces', 'fluxflashlight'; logLevel = org.slf4j.event.Level.INFO }
     }
-    unitTest { enable(); testedMod = mods.bestflashlightSmoke; loadedMods = [mods.bestflashlightSmoke] }
+    unitTest { enable(); testedMod = mods.fluxflashlightSmoke; loadedMods = [mods.fluxflashlightSmoke] }
 }
-tasks.named('test', Test) { useJUnitPlatform(); systemProperty 'bestflashlight.projectDir', projectDir.absolutePath }
+tasks.named('test', Test) { useJUnitPlatform(); systemProperty 'fluxflashlight.projectDir', projectDir.absolutePath }
 
 // This run directory is disposable. Skip first-run accessibility onboarding so smoke can reach TitleScreen.
 // Dev clients must stay silent: force every sound category to zero on each launch.

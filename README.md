@@ -1,15 +1,15 @@
-# Flashlight FE
+# Flux Flashlight
 
-![Flashlight FE icon](assets/icon.png)
+![Flux Flashlight icon](assets/icon.png)
 
 Two rechargeable lights for **Minecraft 1.21.1 / NeoForge 21.1.249+ within 21.1**, by **LTDigor**. Install on both client and server. Curios 9.5.1+ within version 9 and JEI 19.18+ within version 19 are optional. GeckoLib is not required.
 
-Version **1.0.0** is the authoritative initial version. Earlier development headbands and worlds are not migrated. Start a new world when replacing a development build.
+Version **1.0.0** is the first release under the `fluxflashlight` ID. Items, settings and key bindings from earlier builds under other IDs are not migrated.
 
 ## Items and recipes
 
-- **Flashlight** (`bestflashlight:flashlight`): use in either hand.
-- **Headlamp** (`bestflashlight:headlamp`): an independent lamp with its own battery. Right-click to equip an existing functional Curios `head` slot. Without Curios, or when no usable `head` slot exists, it uses vanilla's head slot instead of a helmet. Occupied Curios slots are not replaced. The mod never creates or resizes Curios slots.
+- **Flashlight** (`fluxflashlight:flashlight`): use in either hand.
+- **Headlamp** (`fluxflashlight:headlamp`): an independent lamp with its own battery. Right-click to equip an existing functional Curios `head` slot. Without Curios, or when no usable `head` slot exists, it uses vanilla's head slot instead of a helmet. Occupied Curios slots are not replaced. The mod never creates or resizes Curios slots.
 
 Both recipes produce one discharged lamp. Charge with any compatible FE item charger, including Immersive Engineering's Charging Station. No empty headband, mounting or disassembly recipe exists.
 
@@ -31,7 +31,7 @@ The handheld has an octagonal graphite body, ribbed grip, recessed optic and mov
 
 ## Lighting and configuration
 
-Server settings live in `config/bestflashlight-server.toml`. A world's `serverconfig/bestflashlight-server.toml` overrides that default. Values synchronize to clients and apply after restarting the world/server.
+Server settings live in `config/fluxflashlight-server.toml`. A world's `serverconfig/fluxflashlight-server.toml` overrides that default. Values synchronize to clients and apply after restarting the world/server.
 
 | Setting | Default | Range / meaning |
 | --- | ---: | --- |
@@ -45,7 +45,7 @@ Server settings live in `config/bestflashlight-server.toml`. A world's `serverco
 
 Default charge lasts about 5 hours 33 minutes at 20 TPS. The beam follows the view direction and clips at obstacles. Near walls, emitter placement falls back safely.
 
-Without LambDynamicLights, temporary server light blocks illuminate the world. Their circular placement and intensity follow the cone, but Minecraft block light remains discrete and spreads beyond its sources. Source and flowing water are preserved; overlapping beams combine by maximum brightness and clear when no longer needed.
+Without LambDynamicLights, temporary server light blocks illuminate the world. Their circular placement and intensity follow the cone, but Minecraft block light remains discrete and spreads beyond its sources. Source and flowing water are preserved; overlapping beams combine by maximum brightness and clear when no longer needed. Carriers removed by other means are restored within a few ticks, never block pistons, and are cleaned up before the world is saved on shutdown.
 
 With **LambDynamicLights 4.8.11 + Iris 1.8.14-beta.1 + Complementary Reimagined r5.9.3**, the local first-person flashlight uses a per-pixel surface spotlight. A perpendicular wall receives a smooth circle; tilted surfaces receive the corresponding ellipse. The beam follows the camera up and down, and its diameter on a surface grows with distance. Existing range, cone angle, brightness and softness settings control this light. Both hands and the headlamp use the same source priority and battery rules.
 

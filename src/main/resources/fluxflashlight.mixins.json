@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.ltdigor.fluxflashlight.mixin",
+  "plugin": "com.ltdigor.fluxflashlight.mixin.FluxFlashlightMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityMixin",
+    "CuriosCommonEventsMixin",
+    "AbstractContainerMenuAccessor",
+    "FlowingFluidMixin",
+    "BaseFireBlockMixin",
+    "FireBlockMixin",
+    "PortalShapeMixin"
+  ],
+  "client": ["IrisProgramSourceMixin", "IrisUniformsMixin", "IrisPipelineMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

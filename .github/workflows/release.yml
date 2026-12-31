@@ -12,7 +12,7 @@ permissions:
 
 # Serialize checks for each branch. Publishing is intentionally disabled.
 concurrency:
-  group: flashlight-fe-${{ github.ref }}
+  group: fluxflashlight-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
