@@ -12,7 +12,11 @@
     "FireBlockMixin",
     "PortalShapeMixin"
   ],
-  "client": ["IrisProgramSourceMixin", "IrisUniformsMixin", "IrisPipelineMixin"],
+  "client": [
+    "IrisProgramSourceMixin", "IrisUniformsMixin", "IrisPipelineMixin",
+    "SodiumShaderLoaderMixin", "SodiumChunkRendererMixin",
+    "EntityLightMixin", "BlockEntityLightMixin", "ParticleLightMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -1,0 +1,3 @@
+- Round, smooth flashlight beam without a shader pack (Sodium + LambDynamicLights). Mobs, items, block entities and particles in the beam are lit too.
+- Right-click with a pickaxe or another tool now toggles the offhand flashlight when the click has nothing else to do. Holding the button switches only once.
+- Unsupported Sodium versions keep the previous light instead of crashing.

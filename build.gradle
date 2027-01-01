@@ -92,6 +92,12 @@ neoForge {
             systemProperty 'fluxflashlight.shaderSmoke.cases', providers.gradleProperty('shaderBeamCases').getOrElse('')
             programArgument '--username'; programArgument 'ShaderBeamSmoke'
         }
+        smoothBeamSmoke {
+            client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]
+            gameDirectory = file('run-smooth-smoke')
+            systemProperty 'fluxflashlight.smoothSmoke', 'true'
+            programArgument '--username'; programArgument 'SmoothBeamSmoke'
+        }
         clientReloadSmoke { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-smoke'); systemProperty 'fluxflashlight.smoke', 'true'; systemProperty 'fluxflashlight.smoke.reload', 'true'; programArgument '--username'; programArgument 'FlashlightSmoke' }
         multiplayerServer { server(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-multiplayer-server'); systemProperty 'fluxflashlight.multiplayer.server', 'true'; programArgument '--nogui' }
         multiplayerA { client(); sourceSet = sourceSets.smoke; loadedMods = [mods.fluxflashlightSmoke]; gameDirectory = file('run-client-a'); systemProperty 'fluxflashlight.multiplayer.client', 'true'; programArgument '--username'; programArgument 'FlashlightA' }
@@ -100,7 +106,12 @@ neoForge {
     }
     unitTest { enable(); testedMod = mods.fluxflashlightSmoke; loadedMods = [mods.fluxflashlightSmoke] }
 }
-tasks.named('test', Test) { useJUnitPlatform(); systemProperty 'fluxflashlight.projectDir', projectDir.absolutePath }
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    systemProperty 'fluxflashlight.projectDir', projectDir.absolutePath
+    // Optional local Sodium jar: its shaders and classes are checked but never committed.
+    systemProperty 'fluxflashlight.sodiumJar', providers.gradleProperty('sodiumJar').getOrElse('')
+}
 
 // This run directory is disposable. Skip first-run accessibility onboarding so smoke can reach TitleScreen.
 // Dev clients must stay silent: force every sound category to zero on each launch.
