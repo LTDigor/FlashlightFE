@@ -72,8 +72,20 @@ public final class LampClientControls {
         return HANDHELD.matchesMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT) ? LampControl.Action.HAND_USE : LampControl.Action.HAND_KEY;
     }
 
+    /** The use button also drives the flashlight, and the server knows the off-hand message. */
+    private static boolean offHandUseAvailable() {
+        Minecraft client = Minecraft.getInstance();
+        return HANDHELD.getKey().equals(client.options.keyUse.getKey()) && client.getConnection() != null
+            && client.getConnection().hasChannel(FlashlightNetwork.OffHandToggle.TYPE);
+    }
+
+    private static boolean takesClick(LampControl.Action action) {
+        return OffHandPress.takesClick(LampControl.target(Minecraft.getInstance().player, action), action,
+            offHandUseAvailable());
+    }
+
     private static boolean send(LampControl.Action action) {
-        if (LampControl.target(Minecraft.getInstance().player, action) == null) return false;
+        if (!takesClick(action)) return false;
         PacketDistributor.sendToServer(new FlashlightNetwork.Toggle(action));
         return true;
     }
@@ -105,7 +117,7 @@ public final class LampClientControls {
         var use = Minecraft.getInstance().options.keyUse;
         // Also suppress vanilla use when a keyboard binding is shared with Use Item.
         boolean hand = HANDHELD.getKey().equals(use.getKey()) && HANDHELD.isConflictContextAndModifierActive()
-            && LampControl.target(Minecraft.getInstance().player, handAction()) != null;
+            && takesClick(handAction());
         boolean head = HEADLAMP.getKey().equals(use.getKey()) && HEADLAMP.isConflictContextAndModifierActive()
             && LampControl.target(Minecraft.getInstance().player, LampControl.Action.HEADLAMP) != null;
         if (hand || head) {
@@ -117,10 +129,9 @@ public final class LampClientControls {
     /** Only for the default setup, where the flashlight button is also the use button. */
     private static void offHandUse(FlashlightNetwork.OffHandUseEvent event) {
         Minecraft client = Minecraft.getInstance();
-        if (event.player() != client.player || !inGame() || !HANDHELD.getKey().equals(client.options.keyUse.getKey())
+        if (event.player() != client.player || !inGame() || !offHandUseAvailable()
             || !HANDHELD.isConflictContextAndModifierActive() || !USE_PRESS.claim()) return;
-        if (client.getConnection() != null && client.getConnection().hasChannel(FlashlightNetwork.OffHandToggle.TYPE)
-            && LampControl.target(client.player, LampControl.Action.OFF_HAND_USE) != null) {
+        if (LampControl.target(client.player, LampControl.Action.OFF_HAND_USE) != null) {
             PacketDistributor.sendToServer(new FlashlightNetwork.OffHandToggle());
         }
     }

@@ -222,6 +222,9 @@ public final class SmoothBeamSmoke {
         click("stone", "pickaxe", -44.5, 0, Blocks.STONE, true);
         click("chest", "pickaxe", -44.5, 0, Blocks.CHEST, false);
         click("two-lamps", "two", -44.5, 0, null, true);
+        click("empty-air", "empty", -44.5, -60, null, true);
+        click("empty-stone", "empty", -44.5, 0, Blocks.STONE, true);
+        click("empty-chest", "empty", -44.5, 0, Blocks.CHEST, false);
 
         // Last, because it turns shaders on.
         look(.5, -44.5, -7, 180, 0);
@@ -275,7 +278,7 @@ public final class SmoothBeamSmoke {
         run(name + "-release", 20, mc -> button(mc, false), mc -> {
             line("clicks.csv", name + "," + presses);
             if (presses != (toggles ? 1 : 0)) throw new AssertionError(name + ": lamp switched " + presses + " times");
-            if (name.equals("chest") && mc.screen == null) throw new AssertionError("Chest did not open");
+            if (name.endsWith("chest") && mc.screen == null) throw new AssertionError("Chest did not open");
             if (mc.screen != null) mc.player.closeContainer();
         });
         server(name + "-clear", 20, (level, player) -> set(level, 0, -45, -9, Blocks.AIR));
@@ -295,6 +298,7 @@ public final class SmoothBeamSmoke {
             var inventory = player.getInventory();
             inventory.clearContent();
             inventory.selected = 0;
+            if (layout.equals("empty")) player.setItemInHand(InteractionHand.OFF_HAND, lampStack(false));
             if (layout.equals("main")) player.setItemInHand(InteractionHand.MAIN_HAND, lampStack(true));
             if (layout.equals("pickaxe") || layout.equals("two")) {
                 player.setItemInHand(InteractionHand.MAIN_HAND,

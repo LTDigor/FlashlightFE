@@ -67,6 +67,28 @@ public class OffHandUseGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void anEmptyRightHandUsesTheWorldBeforeTheLamp(GameTestHelper helper) {
+        var player = player(helper, "empty-hand", ItemStack.EMPTY);
+        helper.assertTrue(offHandTurn(helper, player, false), "Empty hand in the air");
+        helper.setBlock(TARGET, Blocks.STONE);
+        helper.assertTrue(offHandTurn(helper, player, true), "Empty hand on stone");
+        for (var block : new net.minecraft.world.level.block.Block[]{
+                Blocks.CHEST, Blocks.OAK_DOOR, Blocks.LEVER, Blocks.CRAFTING_TABLE}) {
+            helper.setBlock(TARGET, block);
+            helper.assertFalse(offHandTurn(helper, player, true), "Using " + block);
+        }
+        var villager = helper.spawn(net.minecraft.world.entity.EntityType.VILLAGER, TARGET);
+        helper.assertTrue(player.interactOn(villager, InteractionHand.MAIN_HAND).consumesAction(), "Talking to a villager");
+        var cow = helper.spawn(net.minecraft.world.entity.EntityType.COW, TARGET);
+        helper.assertFalse(player.interactOn(cow, InteractionHand.MAIN_HAND).consumesAction(), "A cow ignores an empty hand");
+        villager.discard();
+        cow.discard();
+        helper.assertTrue(LampControl.press(player, LampControl.Action.OFF_HAND_USE) == 1
+            && LampData.enabled(player.getOffhandItem()), "The server switches the off-hand lamp for an empty right hand");
+        done(helper, player);
+    }
+
+    @GameTest(template = "empty")
     public static void otherHandLayoutsDoNotUseTheOffHandAction(GameTestHelper helper) {
         var player = player(helper, "layouts", new ItemStack(FluxFlashlight.FLASHLIGHT.get()));
         helper.assertTrue(LampControl.target(player, LampControl.Action.OFF_HAND_USE) == null,

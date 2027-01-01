@@ -1,9 +1,21 @@
 package com.ltdigor.fluxflashlight.client;
 
+import com.ltdigor.fluxflashlight.LampControl;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OffHandPressTest {
+    @Test void anEmptyRightHandLetsTheGameUseTheWorldFirst() {
+        var off = LampControl.Mount.OFF_HAND;
+        assertFalse(OffHandPress.takesClick(off, LampControl.Action.HAND_USE, true));
+        // A server without the off-hand message, or a separate flashlight button, keeps the direct toggle.
+        assertTrue(OffHandPress.takesClick(off, LampControl.Action.HAND_USE, false));
+        assertTrue(OffHandPress.takesClick(off, LampControl.Action.HAND_KEY, true));
+        assertTrue(OffHandPress.takesClick(LampControl.Mount.MAIN_HAND, LampControl.Action.HAND_USE, true));
+        assertTrue(OffHandPress.takesClick(LampControl.Mount.HEAD, LampControl.Action.HEADLAMP, true));
+        assertFalse(OffHandPress.takesClick(null, LampControl.Action.HAND_USE, true));
+    }
+
     private final OffHandPress press = new OffHandPress();
 
     @Test void oneClickGivesOneToggle() {
