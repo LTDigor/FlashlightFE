@@ -1,6 +1,7 @@
 package com.ltdigor.fluxflashlight.mixin;
 
 import com.ltdigor.fluxflashlight.compat.IrisCompatibility;
+import com.ltdigor.fluxflashlight.compat.SodiumCompatibility;
 import com.mojang.logging.LogUtils;
 import java.io.InputStream;
 import java.util.List;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class FluxFlashlightMixinPlugin implements IMixinConfigPlugin {
     private final Function<String, InputStream> resources;
     private Boolean irisSupported;
+    private Boolean sodiumSupported;
 
     public FluxFlashlightMixinPlugin() {
         this(path -> FluxFlashlightMixinPlugin.class.getClassLoader().getResourceAsStream(path));
@@ -29,9 +31,9 @@ public final class FluxFlashlightMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1).startsWith("Iris")) {
-            return irisSupported();
-        }
+        String name = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        if (name.startsWith("Iris")) return irisSupported();
+        if (name.startsWith("Sodium")) return sodiumSupported();
         return !mixinClassName.endsWith("CuriosCommonEventsMixin") || curiosPresent();
     }
 
@@ -46,6 +48,19 @@ public final class FluxFlashlightMixinPlugin implements IMixinConfigPlugin {
             }
         }
         return irisSupported;
+    }
+
+    /** Both Sodium mixins go together: the terrain patch is useless without its uniforms. */
+    private boolean sodiumSupported() {
+        if (sodiumSupported == null) {
+            var problems = SodiumCompatibility.problems(resources);
+            sodiumSupported = problems.isPresent() && problems.get().isEmpty();
+            if (problems.isPresent() && !sodiumSupported) {
+                LogUtils.getLogger().warn("This Sodium version is not supported by the smooth flashlight; "
+                    + "using regular light instead: {}", String.join(", ", problems.get()));
+            }
+        }
+        return sodiumSupported;
     }
 
     /** Asks the mod list: loading the target class here would stop the mixin from applying to it. */

@@ -11,7 +11,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Input intentions are resolved again against the server's actual equipment. */
 public final class LampControl {
-    public enum Action { HAND_USE, HAND_KEY, HEADLAMP }
+    /** OFF_HAND_USE is the use button after the right hand had nothing to do with it. */
+    public enum Action { HAND_USE, HAND_KEY, HEADLAMP, OFF_HAND_USE }
 
     /** Where the lamp that answers an action is worn or held. */
     public enum Mount { MAIN_HAND, OFF_HAND, HEAD }
@@ -21,7 +22,9 @@ public final class LampControl {
     /** Returns null when the action has no lamp to operate. */
     public static Mount target(LivingEntity player, Action action) {
         if (action == Action.HEADLAMP) return LampSource.headlamp(player).isEmpty() ? null : Mount.HEAD;
-        if (FluxFlashlight.isFlashlight(player.getMainHandItem())) return Mount.MAIN_HAND;
+        if (FluxFlashlight.isFlashlight(player.getMainHandItem())) {
+            return action == Action.OFF_HAND_USE ? null : Mount.MAIN_HAND;
+        }
         if (action == Action.HAND_USE && !player.getMainHandItem().isEmpty()) return null;
         return FluxFlashlight.isFlashlight(player.getOffhandItem()) ? Mount.OFF_HAND : null;
     }

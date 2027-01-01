@@ -23,7 +23,7 @@ G = glass, I = iron ingot, R = redstone, C = copper ingot, S = string, W = any w
 
 ## Controls and appearance
 
-**Right mouse button** toggles the main-hand flashlight, or the offhand flashlight when the main hand is empty. Holding another item in the main hand preserves normal use. Rebind the handheld action to toggle offhand even with an occupied main hand. **I** toggles the equipped headlamp. Both bindings accept keyboard or mouse buttons; screens/chat ignore them and holding a key does not repeat.
+**Right mouse button** toggles the main-hand flashlight, once per press, whatever you are looking at: a chest or door in front of you does not open. For an offhand flashlight, the main-hand item, the block and the entity get the click first (chests, doors, levers, villagers work as usual, with or without an item in the main hand); if none of them does anything, the flashlight toggles, once per press. Rebind the handheld action to toggle offhand even with an occupied main hand. **I** toggles the equipped headlamp. Both bindings accept keyboard or mouse buttons; screens/chat ignore them and holding a key does not repeat.
 
 One enabled, usable source emits per player: main hand, offhand, then headlamp. Unequipped lamps do not drain. Creative works with empty batteries without changing FE; survival requires power. Tooltips show charge/state, and a green bar shows partial charge.
 
@@ -51,9 +51,13 @@ With **LambDynamicLights 4.8.11 + Iris 1.8.14-beta.1 + Complementary Reimagined 
 
 The optional adapter augments the loaded Complementary programs in memory; it does not modify the shader-pack ZIP. It activates only after the supported programs and uniforms are ready, replacing the local player's LDL cone while preserving other LDL sources. The supported pack is named `ComplementaryReimagined_r5.9.3.zip` (or the equivalent unpacked directory). Unsupported lighting structures retain LDL lighting and report an incompatibility. Other shader packs and versions are not covered by this adapter.
 
-Without that shader combination, LDL supplies the existing block-grid approximation. Third-person views and other players also retain that path. There is no glowing volumetric fog effect. The server stops its temporary lights only after all clients in the dimension acknowledge readiness. Mixed clients, disabled LDL, and incompatible APIs keep server fallback; the shader spotlight stays inactive in those sessions.
+**Without a shader pack**, Sodium (tested with 0.8.13) plus LambDynamicLights draws the same round spot: the cone is added to Sodium's terrain shader, and entities, dropped items, block entities and particles take their light level from it. An entity is lit as a whole when the circle touches it. Parts drawn through Flywheel instancing and the first-person hand are not covered. An unrecognised Sodium shader or class layout keeps the regular beam and logs one warning.
+
+Otherwise LDL supplies the existing block-grid approximation. Third-person views and other players also retain that path. There is no glowing volumetric fog effect. The server stops its temporary lights only after all clients in the dimension acknowledge readiness. Mixed clients, disabled LDL, and incompatible APIs keep server fallback; the shader spotlight stays inactive in those sessions.
 
 ## Build and test
+
+Smooth beam without shaders: `./gradlew test -PsodiumJar=<sodium jar>` checks the real shader sources, and `python3 scripts/test_smooth_beam.py --minecraft-dir <existing-instance/minecraft>` runs one client pass (circle, tunnel, mobs, water, machines, right click, FPS, shader pack) in `run-smooth-smoke/`. The instance is only read and must already hold the Sodium, Iris, Veil and LambDynamicLights jars, `config/iris.properties`, `config/lambdynlights.toml` and the Complementary r5.9.3 pack; the analysis needs the packages from `scripts/requirements-test.txt`.
 
 Use Java 21 and `./gradlew build smokeClasses runGameTestServer`. Install test-only Python dependencies with `python3 -m pip install -r scripts/requirements-test.txt`, then run offline checks with `python3 -m unittest discover -s scripts -p '*_test.py'`.
 

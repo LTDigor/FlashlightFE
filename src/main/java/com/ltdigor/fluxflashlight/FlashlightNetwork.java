@@ -31,6 +31,13 @@ public final class FlashlightNetwork {
 
         // Optional: without these channels the server keeps its temporary block-light fallback.
         var optional = registrar.optional();
+        // Optional so that a client and server on different mod versions can still connect.
+        optional.playToServer(OffHandToggle.TYPE, OffHandToggle.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player
+                && PRESSES.accept(player, LampControl.Action.OFF_HAND_USE, player.server.getTickCount())) {
+                LampControl.press(player, LampControl.Action.OFF_HAND_USE);
+            }
+        });
         optional.playToServer(DynamicSupport.TYPE, DynamicSupport.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) DynamicLightCoordination.report(player, payload.active());
         });
@@ -56,6 +63,19 @@ public final class FlashlightNetwork {
         public static final StreamCodec<RegistryFriendlyByteBuf, Toggle> CODEC = StreamCodec.of(
             (buffer, value) -> buffer.writeEnum(value.action()), buffer -> new Toggle(buffer.readEnum(LampControl.Action.class)));
         @Override public Type<Toggle> type() { return TYPE; }
+    }
+
+    public record OffHandToggle() implements CustomPacketPayload {
+        public static final Type<OffHandToggle> TYPE = new Type<>(FluxFlashlight.resource("off_hand_toggle"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OffHandToggle> CODEC = StreamCodec.unit(new OffHandToggle());
+        @Override public Type<OffHandToggle> type() { return TYPE; }
+    }
+
+    /** Client only: the game is offering the use button to an off-hand flashlight. */
+    public static final class OffHandUseEvent extends Event {
+        private final net.minecraft.world.entity.player.Player player;
+        public OffHandUseEvent(net.minecraft.world.entity.player.Player player) { this.player = player; }
+        public net.minecraft.world.entity.player.Player player() { return player; }
     }
 
     public record DynamicSupport(boolean active) implements CustomPacketPayload {

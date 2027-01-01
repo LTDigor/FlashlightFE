@@ -87,7 +87,12 @@ final class OptionalDynamicLights {
         NeoForge.EVENT_BUS.addListener(OptionalDynamicLights::fallbackMode);
         NeoForge.EVENT_BUS.addListener(OptionalDynamicLights::renderFrame);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event)
-            -> ShaderBeamBridge.clearWorld());
+            -> {
+                ShaderBeamBridge.clearWorld();
+                SmoothBeam.newFrame();
+            });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event)
+            -> SmoothBeam.newFrame());
     }
 
     static void clientTick() {
@@ -217,7 +222,8 @@ final class OptionalDynamicLights {
 
         for (Player player : client.level.players()) {
             if (!player.isAlive() || player.isSpectator()) continue;
-            if (player == client.player && ShaderBeamBridge.replacesLocalCone()) continue;
+            if (player == client.player
+                && (ShaderBeamBridge.replacesLocalCone() || SmoothBeam.replacesLocalCone())) continue;
             if (player != client.player && player.distanceToSqr(client.player) > maxDistanceSqr) continue;
 
             Vec3 look = player.getLookAngle();

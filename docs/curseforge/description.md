@@ -26,7 +26,7 @@ G: glass. I: iron ingot. R: redstone. C: copper ingot. S: string. W: any wool.
 
 ## Controls
 
-- **Right mouse button:** toggle the flashlight in your main hand, or in your offhand if the main hand is empty. In both cases the click goes to the lamp, not to the block or villager in front of you.
+- **Right mouse button:** toggle the flashlight in your main hand; that click always goes to the lamp, not to the chest, door or villager in front of you. An offhand flashlight waits: the main-hand item, block or villager is used first, and the lamp toggles only when there is nothing to use.
 - **I:** toggle the headlamp.
 
 Both can be changed in Controls. One lamp shines at a time: main hand first, then offhand, then headlamp. Rebind the key if you prefer otherwise.
@@ -36,6 +36,8 @@ Both can be changed in Controls. One lamp shines at a time: main hand first, the
 The mod needs no other mods for light. By default the server places temporary invisible light along the beam and removes it when the beam moves. This is normal Minecraft block light, so it is blocky and spreads a little. Lit cells still allow fire, nether portals and tree growth. A temporary light copied by `/clone` or a structure block stays until its chunk reloads.
 
 If every player in the dimension has **LambDynamicLights**, clients draw the beam instead and the server places no light blocks.
+
+With **Sodium and LambDynamicLights** and no shader pack, your own first-person beam is a smooth round spotlight.
 
 With **LambDynamicLights 4.8.11, Iris 1.8.14-beta.1 and Complementary Reimagined r5.9.3**, your own first-person beam becomes a smooth round spotlight. Other shader packs and versions use the regular beam.
 
@@ -48,6 +50,6 @@ With **LambDynamicLights 4.8.11, Iris 1.8.14-beta.1 and Complementary Reimagined
 - Minecraft 1.21.1, NeoForge 21.1.249 or later in 21.1
 - Install on both client and server
 - A charger for FE items from another mod (survival)
-- Optional: Curios 9.5.1+, JEI 19.18+, LambDynamicLights
+- Optional: Curios 9.5.1+, JEI 19.18+, LambDynamicLights, Sodium
 
 License: MIT.
