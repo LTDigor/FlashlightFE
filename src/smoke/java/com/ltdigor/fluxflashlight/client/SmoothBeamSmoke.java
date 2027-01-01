@@ -226,6 +226,9 @@ public final class SmoothBeamSmoke {
         click("stone", "pickaxe", -44.5, 0, Blocks.STONE, true);
         click("chest", "pickaxe", -44.5, 0, Blocks.CHEST, false);
         click("two-lamps", "two", -44.5, 0, null, true);
+        click("main-air", "main", -44.5, -60, null, true);
+        click("main-chest", "main", -44.5, 0, Blocks.CHEST, true);
+        click("main-door", "main", -44.5, 0, Blocks.OAK_DOOR, true);
         click("empty-air", "empty", -44.5, -60, null, true);
         click("empty-stone", "empty", -44.5, 0, Blocks.STONE, true);
         click("empty-chest", "empty", -44.5, 0, Blocks.CHEST, false);
@@ -280,16 +283,32 @@ public final class SmoothBeamSmoke {
     /** Holds the use button and counts how often the server switched a lamp. */
     private static void click(String name, String hands, double y, float down, Block target, boolean toggles) {
         look(.5, y, -7, 180, down);
-        server(name + "-target", 20, (level, player) -> set(level, 0, -45, -9, target == null ? Blocks.AIR : target));
+        server(name + "-target", 20, (level, player) -> {
+            var pos = new BlockPos(0, -45, -9);
+            var state = (target == null ? Blocks.AIR : target).defaultBlockState();
+            level.setBlock(pos, state, 2);
+            // A door needs its upper half, or it drops at the first neighbor update.
+            if (target == Blocks.OAK_DOOR) level.setBlock(pos.above(), state.setValue(
+                net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+        });
         lamp(hands);
         run(name + "-press", 40, mc -> { presses = 0; button(mc, true); }, null);
         run(name + "-release", 20, mc -> button(mc, false), mc -> {
             line("clicks.csv", name + "," + presses);
             if (presses != (toggles ? 1 : 0)) throw new AssertionError(name + ": lamp switched " + presses + " times");
-            if (name.endsWith("chest") && mc.screen == null) throw new AssertionError("Chest did not open");
+            // A right-hand lamp takes the click, so only the other hand layouts open the chest.
+            if (name.endsWith("chest") && (mc.screen == null) != hands.equals("main"))
+                throw new AssertionError(name + ": chest screen " + mc.screen);
+            if (target == Blocks.OAK_DOOR && mc.level.getBlockState(new BlockPos(0, -45, -9))
+                    .getValue(net.minecraft.world.level.block.DoorBlock.OPEN))
+                throw new AssertionError(name + ": the door opened");
             if (mc.screen != null) mc.player.closeContainer();
         });
-        server(name + "-clear", 20, (level, player) -> set(level, 0, -45, -9, Blocks.AIR));
+        server(name + "-clear", 20, (level, player) -> {
+            set(level, 0, -44, -9, Blocks.AIR);
+            set(level, 0, -45, -9, Blocks.AIR);
+        });
     }
 
     private static void button(Minecraft mc, boolean down) throws Exception {

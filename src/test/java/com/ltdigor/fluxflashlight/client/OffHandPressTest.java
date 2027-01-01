@@ -16,6 +16,13 @@ class OffHandPressTest {
         assertFalse(OffHandPress.takesClick(null, LampControl.Action.HAND_USE, true));
     }
 
+    @Test void aRightHandLampAlwaysTakesTheClick() {
+        // The block in front is never asked: a chest or door stays shut and the lamp switches.
+        for (boolean offHandUse : new boolean[]{false, true}) {
+            assertTrue(OffHandPress.takesClick(LampControl.Mount.MAIN_HAND, LampControl.Action.HAND_USE, offHandUse));
+        }
+    }
+
     private final OffHandPress press = new OffHandPress();
 
     @Test void oneClickGivesOneToggle() {

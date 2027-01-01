@@ -23,7 +23,7 @@ G = glass, I = iron ingot, R = redstone, C = copper ingot, S = string, W = any w
 
 ## Controls and appearance
 
-**Right mouse button** toggles the main-hand flashlight. For an offhand flashlight, the main-hand item, the block and the entity get the click first (chests, doors, levers, villagers work as usual, with or without an item in the main hand); if none of them does anything, the flashlight toggles, once per press. Rebind the handheld action to toggle offhand even with an occupied main hand. **I** toggles the equipped headlamp. Both bindings accept keyboard or mouse buttons; screens/chat ignore them and holding a key does not repeat.
+**Right mouse button** toggles the main-hand flashlight, once per press, whatever you are looking at: a chest or door in front of you does not open. For an offhand flashlight, the main-hand item, the block and the entity get the click first (chests, doors, levers, villagers work as usual, with or without an item in the main hand); if none of them does anything, the flashlight toggles, once per press. Rebind the handheld action to toggle offhand even with an occupied main hand. **I** toggles the equipped headlamp. Both bindings accept keyboard or mouse buttons; screens/chat ignore them and holding a key does not repeat.
 
 One enabled, usable source emits per player: main hand, offhand, then headlamp. Unequipped lamps do not drain. Creative works with empty batteries without changing FE; survival requires power. Tooltips show charge/state, and a green bar shows partial charge.
 
