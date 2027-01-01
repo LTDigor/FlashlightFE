@@ -196,8 +196,12 @@ public final class SmoothBeamSmoke {
         subject("chest", level -> set(level, 0, -45, -11, Blocks.CHEST));
         // The toolbox is low, so aim a little down at it.
         look(.5, -44.75, -7, 180, 0);
-        subject("toolbox", level -> set(level, 0, -45, -11,
-            BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "toolbox"))));
+        subject("toolbox", level -> {
+            var id = ResourceLocation.fromNamespaceAndPath("immersiveengineering", "toolbox_block");
+            // An unknown id gives air, and the lit wall behind it would pass for a lit machine.
+            if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new AssertionError("No such block: " + id);
+            set(level, 0, -45, -11, BuiltInRegistries.BLOCK.get(id));
+        });
 
         for (String mode : new String[]{"smooth", "ldl"}) {
             walk(mode);
@@ -227,6 +231,10 @@ public final class SmoothBeamSmoke {
         click("empty-chest", "empty", -44.5, 0, Blocks.CHEST, false);
 
         // Last, because it turns shaders on.
+        shaderSteps();
+    }
+
+    private static void shaderSteps() {
         look(.5, -44.5, -7, 180, 0);
         lamp("main");
         run("shaders-on", 200, mc -> shaders(true), mc -> {
@@ -318,6 +326,10 @@ public final class SmoothBeamSmoke {
 
     private static void reference(boolean lit) {
         server("reference-" + lit, 10, (level, player) -> {
+            // Keep the measured wall whole: a single broken block skews the contour.
+            var hole = new BlockPos(0, -45, -12);
+            if (level.getBlockState(hole).isAir()) LogUtils.getLogger().warn("SMOOTH_BEAM_WALL_HOLE at {}", hole);
+            set(level, 0, -45, -12, Blocks.WHITE_CONCRETE);
             for (int a = -11; a <= 11; a++) for (int b = -57; b <= -31; b++)
                 set(level, a, b, -11, lit ? Blocks.LIGHT : Blocks.AIR);
         });

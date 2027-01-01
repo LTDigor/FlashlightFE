@@ -34,7 +34,7 @@ class SodiumTerrainPatchTest {
         assertTrue(patched.vertex().contains("out vec3 v_FluxPos;"));
         assertTrue(patched.vertex().contains("v_FluxPos = position;"));
         assertTrue(patched.vertex().contains("v_FluxTint = _vert_color;"));
-        assertTrue(patched.fragment().contains("uniform vec4 fluxflashlightBeamParams;"));
+        assertTrue(patched.fragment().contains("uniform vec4 fluxflashlightTerrainParams;"));
         assertTrue(patched.fragment().contains(
             "color *= vec4(max(v_Color.rgb, v_FluxTint.rgb * fluxflashlightBeam(v_FluxPos)), v_Color.a);"));
         assertFalse(patched.fragment().contains("color *= v_Color;"));
@@ -54,6 +54,21 @@ class SodiumTerrainPatchTest {
         assertEquals(edited, SodiumTerrainPatch.stage(edited, true, FRAGMENT));
         assertTrue(SodiumTerrainPatch.stage(FRAGMENT, false, VERTEX).contains("fluxflashlightBeam"));
         assertTrue(SodiumTerrainPatch.stage(VERTEX, true, FRAGMENT).contains("v_FluxPos = position;"));
+    }
+
+    /** Sodium's begin also runs with Iris programs bound, so a shared name would blank the other beam. */
+    @Test void terrainUniformsNeverShareANameWithTheShaderPackBeam() throws IOException {
+        var terrain = uniforms("terrain_beam.glsl");
+        assertFalse(terrain.isEmpty());
+        assertTrue(java.util.Collections.disjoint(terrain, uniforms("spotlight.glsl")), terrain.toString());
+    }
+
+    private static java.util.Set<String> uniforms(String shader) throws IOException {
+        try (var stream = SodiumTerrainPatchTest.class.getResourceAsStream("/assets/fluxflashlight/shaders/" + shader)) {
+            return java.util.regex.Pattern.compile("uniform\\s+\\w+\\s+(\\w+)")
+                .matcher(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).results()
+                .map(match -> match.group(1)).collect(java.util.stream.Collectors.toSet());
+        }
     }
 
     /** Real Sodium 0.8.13 sources, read from a locally installed jar that is never committed. */

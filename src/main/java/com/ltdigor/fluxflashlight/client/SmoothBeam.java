@@ -74,7 +74,7 @@ public final class SmoothBeam {
     public static void terrainBound() {
         int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         if (program == 0) return;
-        int params = GL20.glGetUniformLocation(program, "fluxflashlightBeamParams");
+        int params = GL20.glGetUniformLocation(program, "fluxflashlightTerrainParams");
         terrainPatched = params >= 0;
         if (!computed) {
             computed = true;
@@ -87,7 +87,7 @@ public final class SmoothBeam {
         }
         GL20.glUniform4f(params, (float) state.range(), (float) Math.tan(state.halfAngle()),
             state.brightness() / 15f, (float) state.softness());
-        GL20.glUniform3f(GL20.glGetUniformLocation(program, "fluxflashlightBeamDirection"),
+        GL20.glUniform3f(GL20.glGetUniformLocation(program, "fluxflashlightTerrainDirection"),
             (float) state.direction().x, (float) state.direction().y, (float) state.direction().z);
     }
 
