@@ -62,6 +62,7 @@ public final class ClientSmoke {
     private static InputConstants.Key originalHandheldKey;
     private static boolean awaitingBlockUse, blockUseObserved, reboundBlockUseObserved;
     private static String capturePrefix;
+    private static float pitchBeforeAirClick;
     private static long captureUntilNanos, lastCaptureNanos;
     private static int captureFrame;
     private static boolean awaitingEmptyPress, emptyPressAccepted, emptyPressMoved;
@@ -295,10 +296,22 @@ public final class ClientSmoke {
                 player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             });
         }
-        if(ticks==370) actualRightClick(mc, false);
+        if(ticks==370) {
+            blockUseObserved = false;
+            actualRightClick(mc, true);
+        }
+        if(ticks==378) {
+            if (!blockUseObserved || mc.screen == null || LampData.enabled(mc.player.getMainHandItem()))
+                throw new AssertionError("Main-hand flashlight did not let the barrel open first");
+            mc.player.closeContainer();
+            pitchBeforeAirClick = mc.player.getXRot();
+            mc.player.setXRot(-90);
+        }
+        if(ticks==382) actualRightClick(mc, false);
         if(ticks==390) {
             if (!LampData.enabled(mc.player.getMainHandItem()) || mc.screen != null)
-                throw new AssertionError("Default RMB did not suppress barrel use and toggle main-hand flashlight");
+                throw new AssertionError("Default RMB in the air did not toggle main-hand flashlight");
+            mc.player.setXRot(pitchBeforeAirClick);
             serverStep(mc, () -> LampData.setEnabled(
                 mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()).getMainHandItem(), false));
         }

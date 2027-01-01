@@ -226,6 +226,9 @@ public final class SmoothBeamSmoke {
         click("stone", "pickaxe", -44.5, 0, Blocks.STONE, true);
         click("chest", "pickaxe", -44.5, 0, Blocks.CHEST, false);
         click("two-lamps", "two", -44.5, 0, null, true);
+        click("main-air", "main", -44.5, -60, null, true);
+        click("main-stone", "main", -44.5, 0, Blocks.STONE, true);
+        click("main-chest", "main", -44.5, 0, Blocks.CHEST, false);
         click("empty-air", "empty", -44.5, -60, null, true);
         click("empty-stone", "empty", -44.5, 0, Blocks.STONE, true);
         click("empty-chest", "empty", -44.5, 0, Blocks.CHEST, false);

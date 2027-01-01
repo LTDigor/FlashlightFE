@@ -1,3 +1,4 @@
 - Round, smooth flashlight beam without a shader pack (Sodium + LambDynamicLights). Mobs, items, block entities and particles in the beam are lit too.
-- The offhand flashlight now toggles on right-click when the click has nothing else to do, even with a pickaxe in the main hand. With an empty main hand, chests, doors and villagers now work instead of toggling. Holding the button switches only once.
+- A flashlight in either hand toggles on right-click only when there is nothing to use: chests, barrels, doors, levers and villagers now come first. Holding the button switches only once.
+- The offhand flashlight also toggles with a pickaxe in the main hand.
 - Unsupported Sodium versions keep the previous light instead of crashing.

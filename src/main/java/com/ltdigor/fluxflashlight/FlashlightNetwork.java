@@ -71,11 +71,16 @@ public final class FlashlightNetwork {
         @Override public Type<OffHandToggle> type() { return TYPE; }
     }
 
-    /** Client only: the game is offering the use button to an off-hand flashlight. */
-    public static final class OffHandUseEvent extends Event {
+    /** Client only: the game is offering the use button to a flashlight in this hand. */
+    public static final class HandUseEvent extends Event {
         private final net.minecraft.world.entity.player.Player player;
-        public OffHandUseEvent(net.minecraft.world.entity.player.Player player) { this.player = player; }
+        private final InteractionHand hand;
+        public HandUseEvent(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
+            this.player = player;
+            this.hand = hand;
+        }
         public net.minecraft.world.entity.player.Player player() { return player; }
+        public InteractionHand hand() { return hand; }
     }
 
     public record DynamicSupport(boolean active) implements CustomPacketPayload {
