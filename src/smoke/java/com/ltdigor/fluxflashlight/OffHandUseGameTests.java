@@ -101,51 +101,6 @@ public class OffHandUseGameTests {
         done(helper, player);
     }
 
-    @GameTest(template = "empty")
-    public static void aRightHandLampWaitsForTheWorld(GameTestHelper helper) {
-        var player = player(helper, "main-lamp", charged());
-        for (var other : new ItemStack[]{ItemStack.EMPTY, new ItemStack(Items.SHIELD),
-                new ItemStack(Items.TORCH), new ItemStack(FluxFlashlight.FLASHLIGHT.get())}) {
-            player.setItemInHand(InteractionHand.OFF_HAND, other);
-            helper.setBlock(TARGET, Blocks.AIR);
-            helper.assertTrue(lampTurn(helper, player, false), "In the air, left hand " + other);
-            helper.setBlock(TARGET, Blocks.STONE);
-            helper.assertTrue(lampTurn(helper, player, true), "On stone, left hand " + other);
-            for (var block : new net.minecraft.world.level.block.Block[]{
-                    Blocks.BARREL, Blocks.CHEST, Blocks.OAK_DOOR, Blocks.LEVER, Blocks.CRAFTING_TABLE}) {
-                helper.setBlock(TARGET, block);
-                helper.assertFalse(lampTurn(helper, player, true), "Using " + block + ", left hand " + other);
-            }
-        }
-        var villager = helper.spawn(net.minecraft.world.entity.EntityType.VILLAGER, TARGET);
-        helper.assertTrue(player.interactOn(villager, InteractionHand.MAIN_HAND).consumesAction(), "Talking to a villager");
-        villager.discard();
-
-        // Crouching with an item in hand skips the block, as for any held item.
-        helper.setBlock(TARGET, Blocks.CHEST);
-        player.setShiftKeyDown(true);
-        helper.assertTrue(lampTurn(helper, player, true), "Crouching at a chest");
-        player.setShiftKeyDown(false);
-
-        helper.assertTrue(LampControl.press(player, LampControl.Action.HAND_USE) == 1
-            && LampData.enabled(player.getMainHandItem()) && !LampData.enabled(player.getOffhandItem()),
-            "One accepted press switches the right-hand lamp only");
-        done(helper, player);
-    }
-
-    /** True when the game goes past the block to the lamp's own use. */
-    private static boolean lampTurn(GameTestHelper helper, FakePlayer player, boolean atBlock) {
-        var level = helper.getLevel();
-        var stack = player.getMainHandItem();
-        if (atBlock) {
-            var pos = helper.absolutePos(TARGET);
-            var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false);
-            var result = player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit);
-            if (result.consumesAction() || result == InteractionResult.FAIL) return false;
-        }
-        return !player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND).consumesAction();
-    }
-
     /** Minecraft#startUseItem for the main hand: true when it goes on to the off hand. */
     private static boolean offHandTurn(GameTestHelper helper, FakePlayer player, boolean atBlock) {
         var level = helper.getLevel();
@@ -164,16 +119,11 @@ public class OffHandUseGameTests {
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
         player.setPos(helper.absolutePos(new BlockPos(8, 1, 3)).getCenter());
         player.setGameMode(GameType.SURVIVAL);
-        var lamp = charged();
+        var lamp = new ItemStack(FluxFlashlight.FLASHLIGHT.get());
+        lamp.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM).receiveEnergy(1000, false);
         player.setItemInHand(InteractionHand.MAIN_HAND, main);
         player.setItemInHand(InteractionHand.OFF_HAND, lamp);
         return player;
-    }
-
-    private static ItemStack charged() {
-        var lamp = new ItemStack(FluxFlashlight.FLASHLIGHT.get());
-        lamp.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM).receiveEnergy(1000, false);
-        return lamp;
     }
 
     private static void done(GameTestHelper helper, FakePlayer player) {

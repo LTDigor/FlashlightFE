@@ -3,9 +3,7 @@
 ## 1.1.0
 
 - Round, smooth first-person beam without a shader pack when Sodium and LambDynamicLights are installed. Mobs, dropped items, block entities and particles in the beam are lit with it.
-- A held flashlight, in either hand, now toggles on right-click only when the click has nothing else to do. Chests, barrels, doors, levers, crafting tables and villagers come first; holding the button switches only once.
-- A right-hand flashlight no longer stops chests from opening, and the left hand does nothing on the press that switched it.
-- The offhand flashlight also works with a tool in the main hand, while placing, stripping, eating and shields keep the click.
+- The offhand flashlight now toggles on right-click only when the click has nothing else to do, with a tool or an empty main hand. Chests, doors, levers, villagers, placing, stripping, eating and shields keep the click, and holding the button switches only once.
 - An unsupported Sodium version keeps the regular beam and logs one warning.
 
 ## 1.0.0

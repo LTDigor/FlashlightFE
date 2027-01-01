@@ -26,7 +26,7 @@ G: glass. I: iron ingot. R: redstone. C: copper ingot. S: string. W: any wool.
 
 ## Controls
 
-- **Right mouse button:** toggle the flashlight in either hand. The block or villager in front of you is used first, so chests and doors work as usual; the lamp toggles when there is nothing to use. With an offhand flashlight the main-hand item also comes first.
+- **Right mouse button:** toggle the flashlight in your main hand; that click goes to the lamp, not to the block or villager in front of you. An offhand flashlight waits: the main-hand item, block or villager is used first, and the lamp toggles only when there is nothing to use.
 - **I:** toggle the headlamp.
 
 Both can be changed in Controls. One lamp shines at a time: main hand first, then offhand, then headlamp. Rebind the key if you prefer otherwise.

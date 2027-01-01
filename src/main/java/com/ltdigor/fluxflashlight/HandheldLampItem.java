@@ -14,11 +14,11 @@ public final class HandheldLampItem extends Item {
         super(properties.stacksTo(1));
     }
 
-    /** Vanilla gets here only after the block and the entity passed, right hand first. */
+    /** Vanilla reaches the off hand only when the right hand, the block and the entity all passed. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide) {
-            NeoForge.EVENT_BUS.post(new FlashlightNetwork.HandUseEvent(player, hand));
+        if (level.isClientSide && hand == InteractionHand.OFF_HAND) {
+            NeoForge.EVENT_BUS.post(new FlashlightNetwork.OffHandUseEvent(player));
         }
         return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
