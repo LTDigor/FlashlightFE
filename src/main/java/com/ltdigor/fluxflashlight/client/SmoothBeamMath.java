@@ -16,17 +16,22 @@ public final class SmoothBeamMath {
         if (!beam.active() || beam.range() <= 0) return 0;
         Vec3 delta = position.subtract(beam.origin());
         double forward = delta.dot(beam.direction());
-        if (forward <= 0 || forward >= beam.range()) return 0;
-        double radial = delta.subtract(beam.direction().scale(forward)).length()
+        double near = beam.nearGlow() * (1 - smoothstep((delta.length() - 1.5) / 3.5));
+        if (forward <= 0 || forward >= beam.range()) return near;
+        double sideways = delta.subtract(beam.direction().scale(forward)).length();
+        double radial = sideways
             / Math.max(forward * Math.tan(beam.halfAngle()), 1.0E-6);
-        if (radial >= 1) return 0;
-        double profile = 1;
-        if (beam.softness() > 0) {
+        double profile = radial >= 1 ? 0 : 1;
+        if (radial < 1 && beam.softness() > 0) {
             profile = Math.pow(1 - radial * radial, 2 * beam.softness())
                 * smoothstep((1 - radial) / beam.softness());
         }
         double endWidth = Math.min(beam.range(), Math.max(1, beam.range() * 0.2));
-        return beam.brightness() / 15.0 * profile * smoothstep((beam.range() - forward) / endWidth);
+        double fade = smoothstep((beam.range() - forward) / endWidth);
+        double core = beam.brightness() / 15.0 * profile * fade;
+        double wide = sideways / Math.max(forward * Math.tan(beam.haloHalfAngle()), 1.0E-6);
+        double halo = beam.halo() * (1 - smoothstep(wide)) * fade;
+        return Math.max(near, core + halo * (1 - core));
     }
 
     /** Light level for a whole model: the part of its box that reaches furthest into the beam. */
@@ -42,7 +47,10 @@ public final class SmoothBeamMath {
         Vec3 inner = beam.origin().add(beam.direction().scale(Math.min(along, full)));
         Vec3 front = new Vec3(Math.clamp(inner.x, box.minX, box.maxX),
             Math.clamp(inner.y, box.minY, box.maxY), Math.clamp(inner.z, box.minZ, box.maxZ));
-        double light = Math.max(Math.max(intensity(beam, nearest), intensity(beam, center)), intensity(beam, front));
+        Vec3 closest = new Vec3(Math.clamp(beam.origin().x, box.minX, box.maxX),
+            Math.clamp(beam.origin().y, box.minY, box.maxY), Math.clamp(beam.origin().z, box.minZ, box.maxZ));
+        double light = Math.max(Math.max(intensity(beam, nearest), intensity(beam, center)),
+            Math.max(intensity(beam, front), intensity(beam, closest)));
         return (int) Math.ceil(light * 15 - 1.0E-9);
     }
 

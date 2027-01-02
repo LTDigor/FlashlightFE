@@ -12,6 +12,10 @@ public final class FlashlightConfig {
     public static final ModConfigSpec.DoubleValue CONE_ANGLE_DEGREES;
     public static final ModConfigSpec.IntValue BEAM_BRIGHTNESS;
     public static final ModConfigSpec.DoubleValue BEAM_SOFTNESS;
+    public static final ModConfigSpec.DoubleValue HALO_BRIGHTNESS;
+    public static final ModConfigSpec.DoubleValue HALO_ANGLE_DEGREES;
+    public static final ModConfigSpec.DoubleValue NEAR_GLOW;
+    public static final ModConfigSpec.IntValue HAND_LIGHT;
     static {
         var b = new ModConfigSpec.Builder();
         b.comment("Flux Flashlight settings. Changes apply after restarting the world or server.");
@@ -30,6 +34,14 @@ public final class FlashlightConfig {
             .worldRestart().defineInRange("beamBrightness", 15, 1, 15);
         BEAM_SOFTNESS = b.comment("Edge softness: 0 is a sharp circle, 1 fades from the centre.")
             .worldRestart().defineInRange("beamSoftness", 0.35, 0.0, 1.0);
+        HALO_BRIGHTNESS = b.comment("Weak wide light around the beam, without a shader pack. 0 disables it.")
+            .worldRestart().defineInRange("haloBrightness", 0.0, 0.0, 1.0);
+        HALO_ANGLE_DEGREES = b.comment("Full angle of that wide light in degrees.")
+            .worldRestart().defineInRange("haloAngleDegrees", 120.0, 1.0, 160.0);
+        NEAR_GLOW = b.comment("Faint light all around the player while the lamp is lit. 0 disables it.")
+            .worldRestart().defineInRange("nearGlow", 0.0, 0.0, 1.0);
+        HAND_LIGHT = b.comment("Lowest light level of the items in your hands while the lamp is lit.")
+            .worldRestart().defineInRange("handLight", 0, 0, 15);
         SPEC = b.build();
     }
     private FlashlightConfig() {}

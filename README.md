@@ -42,6 +42,10 @@ Server settings live in `config/fluxflashlight-server.toml`. A world's `serverco
 | `coneAngleDegrees` | 50.0 | 1–90 degrees, full cone angle |
 | `beamBrightness` | 15 | 1–15, maximum light level |
 | `beamSoftness` | 0.35 | 0–1, radial fraction occupied by the fading edge |
+| `haloBrightness` | 0.0 | 0–1, weak wide light around the beam (no shader pack) |
+| `haloAngleDegrees` | 120.0 | 1–160 degrees, full angle of that wide light |
+| `nearGlow` | 0.0 | 0–1, faint light all around the player while the lamp is lit |
+| `handLight` | 0 | 0–15, lowest light level of held items while the lamp is lit |
 
 Default charge lasts about 5 hours 33 minutes at 20 TPS. The beam follows the view direction and clips at obstacles. Near walls, emitter placement falls back safely.
 

@@ -89,6 +89,8 @@ public final class SmoothBeam {
             state.brightness() / 15f, (float) state.softness());
         GL20.glUniform3f(GL20.glGetUniformLocation(program, "fluxflashlightTerrainDirection"),
             (float) state.direction().x, (float) state.direction().y, (float) state.direction().z);
+        GL20.glUniform3f(GL20.glGetUniformLocation(program, "fluxflashlightTerrainGlow"),
+            (float) state.halo(), (float) Math.tan(state.haloHalfAngle()), (float) state.nearGlow());
     }
 
     static void newFrame() {
@@ -112,7 +114,10 @@ public final class SmoothBeam {
             Math.clamp(FlashlightConfig.BEAM_RANGE.get(), 1, 32),
             Math.toRadians(Math.clamp(FlashlightConfig.CONE_ANGLE_DEGREES.get(), 1, 90) / 2),
             Math.clamp(FlashlightConfig.BEAM_BRIGHTNESS.get(), 1, 15),
-            Math.clamp(FlashlightConfig.BEAM_SOFTNESS.get(), 0, 1));
+            Math.clamp(FlashlightConfig.BEAM_SOFTNESS.get(), 0, 1),
+            FlashlightConfig.HALO_BRIGHTNESS.get(),
+            Math.toRadians(FlashlightConfig.HALO_ANGLE_DEGREES.get() / 2),
+            FlashlightConfig.NEAR_GLOW.get());
     }
 
     /** An active Iris shader pack keeps the older lighting path. */
@@ -145,7 +150,10 @@ public final class SmoothBeam {
 
     public static int entityLight(Entity entity, int packed) {
         // The camera entity's own light also shades the held item; the beam starts in front of it.
-        if (!state.active() || entity == Minecraft.getInstance().getCameraEntity()) return packed;
+        if (!state.active()) return packed;
+        if (entity == Minecraft.getInstance().getCameraEntity()) {
+            return SmoothBeamMath.raise(packed, FlashlightConfig.HAND_LIGHT.get());
+        }
         return SmoothBeamMath.raise(packed, SmoothBeamMath.level(state, entity.getBoundingBox()));
     }
 

@@ -47,6 +47,20 @@ class SmoothBeamMathTest {
         assertTrue(SmoothBeamMath.level(BEAM, box) > 0);
     }
 
+    @Test void haloAndNearGlowAreOffByDefaultAndFaintWhenSet() {
+        var soft = new ShaderBeamState(true, Vec3.ZERO, NORTH, 12, Math.toRadians(15), 15, .35,
+            .2, Math.toRadians(60), .08);
+        var besideSpot = new Vec3(3, 0, -4);
+        var behind = new Vec3(0, 0, 1);
+        double ring = SmoothBeamMath.intensity(soft, besideSpot);
+        assertTrue(ring > 0 && ring < .2, "halo " + ring);
+        assertEquals(.08, SmoothBeamMath.intensity(soft, behind), 1e-9);
+        assertEquals(0, SmoothBeamMath.intensity(soft, new Vec3(0, 0, 6)));
+        assertEquals(1, SmoothBeamMath.intensity(soft, new Vec3(0, 0, -4)), 1e-9);
+        assertEquals(0, at(4 * Math.tan(Math.toRadians(30)), 0, 4));
+        assertEquals(0, at(0, 0, -1));
+    }
+
     @Test void raisingPackedLightKeepsSkyAndNeverDims() {
         int packed = 4 << 4 | 11 << 20;
         assertEquals(13 << 4 | 11 << 20, SmoothBeamMath.raise(packed, 13));

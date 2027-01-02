@@ -13,7 +13,8 @@ class FlashlightConfigTest {
 
     @Test void generatedConfigCommentsAreEnglish() {
         for (var path : java.util.List.of("energyCapacity", "energyPerTick", "worksUnderwater", "beamRange",
-            "coneAngleDegrees", "beamBrightness", "beamSoftness")) {
+            "coneAngleDegrees", "beamBrightness", "beamSoftness",
+            "haloBrightness", "haloAngleDegrees", "nearGlow", "handLight")) {
             String comment = FlashlightConfig.SPEC.getLevelComment(java.util.List.of(path));
             var value = (net.neoforged.neoforge.common.ModConfigSpec.ValueSpec) FlashlightConfig.SPEC.getSpec().get(path);
             assertNotNull(value.getComment(), path);
